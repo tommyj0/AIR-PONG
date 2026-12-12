@@ -57,6 +57,13 @@ typedef struct
 ////////////////////////////////////////////////////////////
 /// \brief input of entity
 ///
+/// \param up
+/// \param down
+/// \param left
+/// \param right
+/// \param shoot
+/// \param canShoot
+/// \param canJump
 ////////////////////////////////////////////////////////////
 typedef struct
 {
@@ -69,6 +76,11 @@ typedef struct
   bool canJump;
 } CInput;
 
+////////////////////////////////////////////////
+/// \brief bounding box for collision detection
+///
+/// \param size 2D size of the box
+////////////////////////////////////////////////
 typedef struct
 {
   Vec2 size;
