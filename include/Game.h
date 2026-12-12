@@ -13,19 +13,13 @@ typedef struct
 {
   int width;
   int height;
-} PaddleConfig;
+} PlayerConfig;
+
 
 typedef struct
 {
-  int radius;
-  float speed;
-} BallConfig;
-
-typedef struct
-{
-  PaddleConfig paddleConfig;
-  BallConfig ballConfig;
   WindowConfig windowConfig;
+  PlayerConfig playerConfig;
 } Config;
 
 ////////////////////////////////////////////////////////////

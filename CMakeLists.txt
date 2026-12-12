@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.15)
 
-project(PONG LANGUAGES C)
+project(raycaster LANGUAGES C)
 
 # set(CMAKE_C_COMPILER "riscv64-unknown-elf-gcc")
 # set(CMAKE_ASM_COMPILER "riscv64-unknown-elf-gcc")
