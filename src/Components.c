@@ -21,7 +21,9 @@ CInput * com_CreateInput()
 CTransform * com_CreateTransform(Vec2 pos, Vec2 vel, float angle)
 {
   CTransform * transform = safe_malloc(sizeof(CTransform));
-  *transform = (CTransform){.pos = pos, .vel = vel, .angle = angle};
+  // prevpos starts at pos so a collision on the first frame can't snap to (0, 0)
+  *transform =
+      (CTransform){.pos = pos, .prevpos = pos, .vel = vel, .angle = angle};
 
   return transform;
 }
@@ -33,6 +35,8 @@ CShape * com_CreateRectangle(Vec2 pos, float width, float height,
   sfRectangleShape * rect = sfRectangleShape_create();
   sfRectangleShape_setPosition(rect, (sfVector2f){pos.x, pos.y});
   sfRectangleShape_setSize(rect, (sfVector2f){width, height});
+  // position and rotate around the centre, matching CTransform.pos
+  sfRectangleShape_setOrigin(rect, (sfVector2f){width / 2, height / 2});
   sfRectangleShape_setFillColor(rect, FillColor);
   *shape = (CShape){.shape = (sfShape *)rect, .rect = rect};
 
@@ -46,6 +50,8 @@ CShape * com_CreateCircle(Vec2 pos, float radius, int points, sfColor FillColor,
   sfCircleShape * circ = sfCircleShape_create();
   sfCircleShape_setPosition(circ, (sfVector2f){pos.x, pos.y});
   sfCircleShape_setRadius(circ, radius);
+  // position and rotate around the centre, matching CTransform.pos
+  sfCircleShape_setOrigin(circ, (sfVector2f){radius, radius});
   sfCircleShape_setFillColor(circ, FillColor);
   sfCircleShape_setPointCount(circ, points);
   sfCircleShape_setOutlineThickness(circ, thickness);

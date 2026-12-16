@@ -25,7 +25,8 @@ typedef enum
   GOOMBA,
   BCLOUD,
   BALL,
-  LAST
+  LAST,
+  RAY
 } eLevelEntities;
 
 typedef enum

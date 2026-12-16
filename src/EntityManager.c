@@ -1,5 +1,6 @@
 #include "EntityManager.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "Utils.h"
@@ -25,22 +26,54 @@ Entity * em_Add(eEntitiesType id, eLevelEntities tag)
       m_entityManager.entitiesToAdd == NULL) {
     Init();
   }
+  // live entities plus pending ones must all fit in the entities array once
+  // em_Update() moves them across, so check against both
+  if (m_entityManager.total + m_entities_to_add >= MAX_ENTITIES) {
+    fprintf(stderr,
+            "Fatal: entity limit of %d reached (%d live, %zu pending) while "
+            "adding tag %d. Raise MAX_ENTITIES in EntityManager.c or lower "
+            "horizontal_resolution in config.ini.\n",
+            MAX_ENTITIES, m_entityManager.total, m_entities_to_add, tag);
+    abort();
+  }
   Entity entity = {.active = true, .tag = tag, .id = id};
   m_entityManager.entitiesToAdd[m_entities_to_add++] = entity;
   return (m_entityManager.entitiesToAdd + m_entities_to_add - 1);
 }
 
+static void FreeComponents(Entity * e)
+{
+  if (e->cShape != NULL) {
+    if (e->cShape->rect != NULL) {
+      sfRectangleShape_destroy(e->cShape->rect);
+    } else if (e->cShape->circle != NULL) {
+      sfCircleShape_destroy(e->cShape->circle);
+    }
+    free(e->cShape);
+  }
+  free(e->cTransform);
+  free(e->cInput);
+  free(e->cScore);
+  free(e->cLifespan);
+  free(e->cBoundingBox);
+}
+
+// Compacts the entity array in place, keeping the order of live entities.
 static void RemoveDeadEntities()
 {
-  // TODO: obviously so fucking dumb, only works for 1 dead entity at the end of arr
+  int alive = 0;
   for (int i = 0; i < m_entityManager.total; ++i) {
     Entity * entity = &m_entityManager.entities[i];
     if (!entity->active) {
-      m_entityManager.entities[i] = m_entityManager.entities[i + 1];
-      m_entityManager.total--;
+      FreeComponents(entity);
+      continue;
     }
+    if (alive != i) {
+      m_entityManager.entities[alive] = *entity;
+    }
+    alive++;
   }
-  return;
+  m_entityManager.total = alive;
 }
 
 void em_Update()
@@ -98,15 +131,8 @@ int em_GetTotalEntities()
 
 void em_Destroy()
 {
-  Entity * e;
   for (int i = 0; i < m_entityManager.total; ++i) {
-    e = m_entityManager.entities + i;
-    free(e->cShape);
-    free(e->cTransform);
-    free(e->cInput);
-    free(e->cScore);
-    free(e->cLifespan);
-    free(e->cBoundingBox);
+    FreeComponents(m_entityManager.entities + i);
   }
   free(m_entityManager.entities);
   free(m_entityManager.entitiesToAdd);
